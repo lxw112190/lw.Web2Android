@@ -17,6 +17,9 @@ import androidx.webkit.WebResourceErrorCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 
+import java.io.ByteArrayInputStream;
+import java.util.Collections;
+
 final class RuntimeWebViewClient extends WebViewClientCompat {
     interface ErrorHandler {
         void onMainFrameError(String message);
@@ -40,13 +43,24 @@ final class RuntimeWebViewClient extends WebViewClientCompat {
 
     @Override
     public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-        return assetLoader.shouldInterceptRequest(request.getUrl());
+        return resolveResource(request.getUrl());
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
-        return assetLoader.shouldInterceptRequest(Uri.parse(url));
+        return resolveResource(Uri.parse(url));
+    }
+
+    private WebResourceResponse resolveResource(Uri uri) {
+        WebResourceResponse asset = assetLoader.shouldInterceptRequest(uri);
+        if (asset == null && config.exportFiles
+                && "appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) {
+            // The origin with native export privileges must never fall back to the network.
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                    Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+        }
+        return asset;
     }
 
     @Override

@@ -89,7 +89,8 @@ std::vector<std::filesystem::path> FindDexFiles(const std::filesystem::path& dir
 
 std::vector<std::filesystem::path> ValidateRuntimeBundle(
     const std::filesystem::path& runtimeDirectory,
-    const std::string& expectedRuntimeVersion) {
+    const std::string& expectedRuntimeVersion,
+    bool requireFileTransfer) {
     const auto dexFiles = FindDexFiles(runtimeDirectory);
     const auto metadataFile = runtimeDirectory / "metadata.json";
     if (!std::filesystem::is_regular_file(metadataFile)) {
@@ -171,6 +172,10 @@ std::vector<std::filesystem::path> ValidateRuntimeBundle(
         throw std::runtime_error(
             "Runtime does not support modern back navigation; replace toolchain/runtime "
             "and runtime-v6.zip with the matching new release, not the old toolchain copy");
+    }
+    if (requireFileTransfer && !metadata.RequiredObject("capabilities")
+                                    .OptionalBoolean("fileTransferV1", false)) {
+        throw std::runtime_error("File transfer options require the new Runtime bundle.");
     }
     return dexFiles;
 }

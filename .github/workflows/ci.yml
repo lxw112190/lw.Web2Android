@@ -82,6 +82,9 @@ jobs:
           cache: npm
           cache-dependency-path: build/wechat-demo-source/package-lock.json
 
+      - name: Test the Web file export client
+        run: node --test samples/file-transfer/client.test.cjs
+
       - name: Read locked toolchain versions
         id: toolchain
         shell: pwsh
@@ -226,7 +229,8 @@ jobs:
               -not $runtimeMetadata.logging.sensitiveValuesRedacted) {
             throw 'Runtime rotating-log metadata is missing or invalid'
           }
-          if (-not $runtimeMetadata.capabilities.externalNavigationFailureIsNonFatal -or
+          if (-not $runtimeMetadata.capabilities.fileTransferV1 -or
+              -not $runtimeMetadata.capabilities.externalNavigationFailureIsNonFatal -or
               $runtimeMetadata.capabilities.fileChooser -ne 'system-content-uri-and-image-capture' -or
               -not $runtimeMetadata.capabilities.fileChooserResults.intentData -or
               -not $runtimeMetadata.capabilities.fileChooserResults.clipData -or
@@ -378,6 +382,9 @@ jobs:
           & $packer build samples/back-navigation/project.json @common
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+          & $packer build samples/file-transfer/project.json @common
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
           & $packer build samples/custom-icon/project.json @common
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -462,6 +469,13 @@ jobs:
               expectHttp = $false
             },
             [pscustomobject]@{
+              apk = 'build/samples/file-transfer/file-transfer-android.apk'
+              required = @('classes.dex', 'assets/lw-config.json', 'assets/www/index.html',
+                'assets/www/lw-file-save.js')
+              forbidden = @('assets/www/project.json')
+              expectHttp = $false
+            },
+            [pscustomobject]@{
               apk = 'build/samples/custom-icon/custom-icon-1.0.0-android.apk'
               required = @('classes.dex', 'assets/lw-config.json', 'assets/www/index.html')
               iconDensities = @('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi')
@@ -541,6 +555,11 @@ jobs:
               }
               if ($runtimeConfig.schemaVersion -ne 2) {
                 throw "$apk uses unexpected Runtime config schemaVersion $($runtimeConfig.schemaVersion)"
+              }
+              $expectFileTransfer = $apk -like '*/file-transfer/*'
+              if (($runtimeConfig.exportFiles -ne $expectFileTransfer) -or
+                  ($runtimeConfig.publicDownloads -ne $expectFileTransfer)) {
+                throw "$apk has unexpected file transfer settings"
               }
               $expectExternal = $expectation.PSObject.Properties['expectExternalContent']
               if ($null -ne $expectExternal -and $expectExternal.Value) {
@@ -625,6 +644,7 @@ jobs:
             "$package/tools",
             "$package/samples/wechat-article-formatter",
             "$package/samples/back-navigation",
+            "$package/samples/file-transfer",
             "$package/docs/assets",
             "$package/third_party/licenses"
           )
@@ -638,6 +658,9 @@ jobs:
           Copy-Item toolchain.lock.json "$package/"
           Copy-Item build/samples/wechat-article-formatter/* "$package/samples/wechat-article-formatter/"
           Copy-Item build/samples/back-navigation/* "$package/samples/back-navigation/"
+          Copy-Item build/samples/file-transfer/* "$package/samples/file-transfer/"
+          Copy-Item samples/file-transfer/web "$package/samples/file-transfer/" -Recurse
+          Copy-Item samples/file-transfer/README.md "$package/samples/file-transfer/"
           Copy-Item tools/install-minimal-toolchain.ps1,tools/assemble-minimal-toolchain.ps1 "$package/tools/"
           Copy-Item README.md "$package/docs/README.md"
           Copy-Item README_EN.md "$package/docs/README_EN.md"

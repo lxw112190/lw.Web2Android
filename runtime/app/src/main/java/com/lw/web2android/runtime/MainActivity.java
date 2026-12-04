@@ -20,6 +20,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewFeature;
 
 import java.util.ArrayDeque;
 
@@ -29,6 +30,8 @@ public final class MainActivity extends Activity implements RuntimeWebViewClient
     private WebView webView;
     private RuntimeConfig config;
     private RuntimeWebChromeClient webChromeClient;
+    private RuntimeFileExport fileExport;
+    private RuntimeDownloadListener downloads;
     private ExternalContentReceiver externalContentReceiver;
     private final ArrayDeque<ExternalContentPayload> pendingExternalContent = new ArrayDeque<>();
     private boolean webPageReady;
@@ -106,6 +109,7 @@ public final class MainActivity extends Activity implements RuntimeWebViewClient
     }
 
     void onWebPageStarted(String url) {
+        if (fileExport != null) fileExport.onNavigation();
         webPageReady = false;
     }
 
@@ -194,7 +198,15 @@ public final class MainActivity extends Activity implements RuntimeWebViewClient
         webView.setWebViewClient(new RuntimeWebViewClient(this, config, assetLoader, this));
         webChromeClient = new RuntimeWebChromeClient(this);
         webView.setWebChromeClient(webChromeClient);
-        webView.setDownloadListener(new RuntimeDownloadListener(this, config));
+        downloads = new RuntimeDownloadListener(this, config);
+        webView.setDownloadListener(downloads);
+        if (config.exportFiles) {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+                fileExport = new RuntimeFileExport(this, webView);
+            } else {
+                RuntimeLog.warn("File export unavailable; WebView messaging is not supported");
+            }
+        }
         setContentView(webView);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             android.content.pm.PackageInfo provider = WebView.getCurrentWebViewPackage();
@@ -300,6 +312,7 @@ public final class MainActivity extends Activity implements RuntimeWebViewClient
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (fileExport != null && fileExport.onActivityResult(requestCode, resultCode, data)) return;
         if (webChromeClient != null &&
                 webChromeClient.handleActivityResult(requestCode, resultCode, data)) {
             return;
@@ -401,6 +414,10 @@ public final class MainActivity extends Activity implements RuntimeWebViewClient
             RuntimeLog.debug("Destroying Android WebView");
             if (webChromeClient != null) webChromeClient.destroy();
             webView.setDownloadListener(null);
+            if (downloads != null) downloads.close();
+            downloads = null;
+            if (fileExport != null) fileExport.close();
+            fileExport = null;
             webView.stopLoading();
             webView.setWebChromeClient(null);
             webView.setWebViewClient(null);

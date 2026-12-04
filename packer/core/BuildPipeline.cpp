@@ -146,7 +146,8 @@ BuildResult BuildPipeline::Build(const ProjectConfig& config, const BuildOptions
         std::filesystem::is_directory(applicationRuntime)) {
         runtimeDirectory = applicationRuntime;
     }
-    const auto dexFiles = ValidateRuntimeBundle(runtimeDirectory, lock.runtimeVersion);
+    const auto dexFiles = ValidateRuntimeBundle(runtimeDirectory, lock.runtimeVersion,
+                                                config.exportFiles || config.publicDownloads);
     log.Debug("Runtime Bundle validated: " + runtimeDirectory.u8string());
     const auto toolchain = AndroidToolchain::Resolve(lock, options.androidSdk, options.javaHome);
     log.Debug("Toolchain root: " + toolchain.sdkRoot.u8string());

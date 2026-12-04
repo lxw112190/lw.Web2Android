@@ -40,6 +40,8 @@ struct ProjectConfig {
     bool fullscreen = false;
     std::string orientation = "auto";
     bool allowHttp = false;
+    bool exportFiles = false;
+    bool publicDownloads = false;
     ExternalContentConfig externalContent;
     std::filesystem::path icon;
     std::filesystem::path outputDirectory;

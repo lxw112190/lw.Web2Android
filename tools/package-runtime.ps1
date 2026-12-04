@@ -140,12 +140,14 @@ foreach ($requiredLoggingMarker in @(
     'Web viewport:',
     'Back navigation; source=',
     'Back navigation API: ',
+    'File export enabled',
+    'Download finished; status=',
     'External intent received; action=',
     'External content accepted; kind=',
     'External content delivered to WebView; kind=',
     'lw:external-content',
     '__lwExternalContentQueue',
-    'without a Native Bridge'
+    'Unsupported network download scheme: '
 )) {
     if (-not $runtimeDexText.Contains($requiredLoggingMarker)) {
         throw "Runtime DEX is missing required rotating-log marker: $requiredLoggingMarker"
@@ -163,6 +165,7 @@ $metadata = [ordered]@{
     androidXCoreVersion = [string]$lock.androidXCoreVersion
     androidXWebKitVersion = [string]$lock.androidXWebKitVersion
     capabilities = [ordered]@{
+        fileTransferV1 = $true
         externalNavigationFailureIsNonFatal = $true
         fileChooser = 'system-content-uri-and-image-capture'
         backNavigation = [ordered]@{

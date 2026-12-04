@@ -27,6 +27,7 @@
 - 工具链初始化采用可读临时工作目录，长路径时自动使用临时短盘符，并记录分阶段诊断信息；
 - Packer 与 Android Runtime 轮转日志；
 - 标准 `<input type="file">` 系统文件选择器、`capture` 全尺寸拍照和 Android `DownloadManager`；
+- 可选启用网页离线导出，在公共「下载」保存文本或 Blob，也可使用系统「另存为」。网络下载可单独选择公共目录。[HTML 接入示例](samples/file-transfer/README.md)
 - HTML5 视频全屏播放，支持返回键退出与横竖屏切换；
 - 对没有移动端 viewport 的固定宽度老式网页启用 Wide Viewport 与 Overview Mode，采用 fit-to-width 整体缩放，不重新排版；
 - CLI/project.json 支持正方形 PNG 应用图标，自动生成五档 Android Launcher mipmap 资源；GUI 未指定时使用内置默认图标；
@@ -361,7 +362,17 @@ Android Runtime 日志：
 /sdcard/Android/data/<Package Name>/files/Download/
 ```
 
-下载会沿用当前 WebView 会话所需的 Cookie 和 User-Agent，但这些内容不会写入日志。`blob:`、`data:` 和 `file:` 下载不通过 Native Bridge 或 JavaScript 注入实现，Runtime 会记录 WARN 并显示轻量提示。
+下载会沿用 WebView 会话所需的 Cookie 和 User-Agent，日志会省略这些请求头。
+
+### 网页保存与公共下载
+
+- 本地网页在「系统集成」勾选「允许网页导出文件」，或在 `project.json` 设置 `"exportFiles": true`。把 `lw-file-save.js` 放进网页目录，通过 `<script src="./lw-file-save.js"></script>` 引入。
+- 用 `LwFileSave.saveText(text, options)` 保存 UTF-8 文本，或用 `LwFileSave.saveFile(blob, options)` 保存图片、PDF 等文件。单文件上限 32 MiB，返回 `saved`、`canceled` 或 `failed`。
+- `destination: "saveAs"` 打开系统「另存为」。`destination: "downloads"` 在 Android 10+ 写入公共「下载」，旧系统使用「另存为」。
+- HTTP/HTTPS 链接沿用原写法。勾选「网络文件存入公共下载」，或设置 `"publicDownloads": true`，可在 Android 10+ 改用公共目录。
+- 使用含文件导出功能的 CI 构建时，请保留配套的新版 Runtime。CI 产物中的 `samples/file-transfer/` 包含样例 APK 和网页源码。
+
+[完整 HTML 示例和打包步骤](samples/file-transfer/README.md)
 
 Packer 和工具链初始化器会在发布包当前目录自动创建 `logs` 文件夹。初始化日志记录 PowerShell/Windows 环境、工作目录和目标目录长度、当前初始化阶段、下载地址、SHA-256 校验、JRE 选择、`sdkmanager` 输出、短路径映射、工具链组装、临时目录清理和完整失败原因。所有日志文件均按单文件 2 MiB 轮转，最多保留 5 个归档。Packer 日志使用带 BOM 的 UTF-8，确保中文应用名可由 Windows 日志查看器正确识别。
 
@@ -442,7 +453,7 @@ tools/        Runtime、工具链与发行打包脚本
 - 仅支持 Windows 10/11 x64 主机；
 - 当前输出 APK，不输出 AAB；
 - 自定义 Launcher Icon 当前只接受 192×192 至 4096×4096 的正方形 PNG，不提供 Adaptive Icon 前景/背景编辑；
-- 下载仅支持 HTTP/HTTPS；`blob:`/`data:` 下载暂不支持；
+- 页面生成的文件请调用 `LwFileSave`。`blob:` 和 `data:` 下载链接不会触发导出接口；
 - 不提供 Native Bridge。
 
 ## License

@@ -137,6 +137,8 @@ std::string RuntimeConfigGenerator::Generate(const ProjectConfig& config, const 
            "  \"fullscreen\": " + std::string(config.fullscreen ? "true" : "false") + ",\n"
            "  \"orientation\": \"" + EscapeJson(config.orientation) + "\",\n"
            "  \"allowHttp\": " + std::string(config.allowHttp ? "true" : "false") + ",\n"
+           "  \"exportFiles\": " + std::string(config.exportFiles ? "true" : "false") + ",\n"
+           "  \"publicDownloads\": " + std::string(config.publicDownloads ? "true" : "false") + ",\n"
            "  \"externalContent\": {\n"
            "    \"enabled\": " + std::string(config.externalContent.enabled ? "true" : "false") + ",\n"
            "    \"receiveSharedText\": " +

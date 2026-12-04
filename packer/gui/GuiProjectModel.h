@@ -30,6 +30,8 @@ struct GuiProjectInput {
     std::string orientation = "auto";
     bool fullscreen = false;
     bool allowHttp = false;
+    bool exportFiles = false;
+    bool publicDownloads = false;
     bool receiveSharedText = false;
     bool openExternalFiles = false;
     std::string externalContentPreset = "text-config";

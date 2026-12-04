@@ -87,6 +87,8 @@ enum ControlId {
     kExternalPresetLabel,
     kExternalPreset,
     kExternalHint,
+    kExportFiles,
+    kPublicDownloads,
 };
 
 enum class FontRole { Title, Section, Body, Small };
@@ -384,14 +386,17 @@ void LayoutInterface(State& state) {
     SetControlRect(state, kExternalPreset, rightX + 78, integrationTop + 50,
                    std::min(220, rightInnerWidth - 78), 140);
     SetControlRect(state, kExternalHint, rightX, integrationTop + 82, rightInnerWidth, 20);
+    SetControlRect(state, kExportFiles, rightX, integrationTop + 103, rightInnerWidth / 2, 24);
+    SetControlRect(state, kPublicDownloads, rightX + rightInnerWidth / 2, integrationTop + 103,
+                   rightInnerWidth / 2, 24);
 
-    const auto outputTop = rightY + 446;
+    const auto outputTop = rightY + 468;
     SetControlRect(state, kOutputLabel, rightX, outputTop, rightInnerWidth, 18);
     SetControlRect(state, kOutput, rightX, outputTop + 18,
                    rightInnerWidth - actionWidth - 8, editHeight);
     SetControlRect(state, kBrowseOutput, actionX, outputTop + 18,
                    actionWidth, editHeight);
-    SetControlRect(state, kSigningHint, rightX, rightY + 510, rightInnerWidth, 20);
+    SetControlRect(state, kSigningHint, rightX, rightY + 522, rightInnerWidth, 20);
     ShowWindow(GetDlgItem(state.window, kSigningHint), SW_SHOW);
     const auto toolchainTop = rightY + 544;
     SetControlRect(state, kToolchainStatus, rightX, toolchainTop,
@@ -842,6 +847,8 @@ void UpdateExternalContentControls(HWND window) {
     }
     EnableWindow(GetDlgItem(window, kReceiveSharedText), local);
     EnableWindow(GetDlgItem(window, kOpenExternalFiles), local);
+    EnableWindow(GetDlgItem(window, kExportFiles), local);
+    if (!local) CheckDlgButton(window, kExportFiles, BST_UNCHECKED);
     const bool openFiles = local &&
         IsDlgButtonChecked(window, kOpenExternalFiles) == BST_CHECKED;
     EnableWindow(GetDlgItem(window, kExternalPresetLabel), openFiles);
@@ -924,6 +931,8 @@ void StartBuild(HWND window) {
         input.orientation = orientationIndex == 1 ? "portrait" : orientationIndex == 2 ? "landscape" : "auto";
         input.fullscreen = IsDlgButtonChecked(window, kFullscreen) == BST_CHECKED;
         input.allowHttp = IsDlgButtonChecked(window, kAllowHttp) == BST_CHECKED;
+        input.exportFiles = IsDlgButtonChecked(window, kExportFiles) == BST_CHECKED;
+        input.publicDownloads = IsDlgButtonChecked(window, kPublicDownloads) == BST_CHECKED;
         input.receiveSharedText = IsDlgButtonChecked(window, kReceiveSharedText) == BST_CHECKED;
         input.openExternalFiles = IsDlgButtonChecked(window, kOpenExternalFiles) == BST_CHECKED;
         const auto presetIndex = SendMessageW(GetDlgItem(window, kExternalPreset), CB_GETCURSEL, 0, 0);
@@ -1106,6 +1115,10 @@ void BuildInterface(State& state) {
     SendMessageW(externalPreset, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"代码、文本与配置文件"));
     SendMessageW(externalPreset, CB_SETCURSEL, 1, 0);
     AddLabel(state, L"", 0, 0, 420, 22, kExternalHint, FontRole::Small);
+    AddControl(state, L"BUTTON", L"允许网页导出文件", WS_TABSTOP | BS_AUTOCHECKBOX,
+               0, 0, 190, 24, kExportFiles, FontRole::Small);
+    AddControl(state, L"BUTTON", L"网络文件存入公共下载", WS_TABSTOP | BS_AUTOCHECKBOX,
+               0, 0, 190, 24, kPublicDownloads, FontRole::Small);
 
     AddLabel(state, L"输出目录", 0, 0, 120, 22, kOutputLabel, FontRole::Small);
     AddEdit(state, L"", 0, 0, 320, kOutput, L"APK、校验和与发行元数据的输出目录");

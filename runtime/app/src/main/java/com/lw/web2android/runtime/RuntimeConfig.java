@@ -39,6 +39,8 @@ final class RuntimeConfig {
     final boolean fullscreen;
     final Orientation orientation;
     final boolean allowHttp;
+    final boolean exportFiles;
+    final boolean publicDownloads;
     final ExternalContent externalContent;
 
     private RuntimeConfig(
@@ -49,6 +51,8 @@ final class RuntimeConfig {
             boolean fullscreen,
             Orientation orientation,
             boolean allowHttp,
+            boolean exportFiles,
+            boolean publicDownloads,
             ExternalContent externalContent) {
         this.mode = mode;
         this.runtimeVersion = runtimeVersion;
@@ -57,6 +61,8 @@ final class RuntimeConfig {
         this.fullscreen = fullscreen;
         this.orientation = orientation;
         this.allowHttp = allowHttp;
+        this.exportFiles = mode == Mode.LOCAL && exportFiles;
+        this.publicDownloads = publicDownloads;
         this.externalContent = externalContent;
     }
 
@@ -93,6 +99,8 @@ final class RuntimeConfig {
                     json.optBoolean("fullscreen", false),
                     parseOrientation(json.optString("orientation", "auto")),
                     allowHttp,
+                    json.optBoolean("exportFiles", false),
+                    json.optBoolean("publicDownloads", false),
                     externalContent);
         } catch (IOException | JSONException error) {
             throw new ConfigException("Unable to read assets/lw-config.json", error);

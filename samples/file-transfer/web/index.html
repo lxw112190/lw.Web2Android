@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件导出测试</title>
+<body style="font:16px/1.6 system-ui,sans-serif; max-width:38rem; margin:2rem auto; padding:0 1rem">
+<h1>文件导出测试</h1>
+<p>导出后请在文件管理器打开文件，核对名称和内容。重复保存一次，检查旧文件是否保留。</p>
+<p><button id="json">保存约 2 MiB 中文 JSON 到下载</button></p>
+<p><button id="png">另存为 PNG 图片</button></p>
+<p id="result" role="status"></p>
+<script src="lw-file-save.js"></script>
+<script>
+const result = document.getElementById("result");
+const buttons = [...document.querySelectorAll("button")];
+async function run(action) {
+    buttons.forEach(button => button.disabled = true);
+    result.textContent = "正在处理…";
+    try {
+        const outcome = await action();
+        result.textContent = outcome.status === "saved" ? "已保存 " + outcome.fileName
+            : outcome.status === "canceled" ? "已取消"
+            : "保存失败（" + outcome.code + "）";
+    } catch {
+        result.textContent = "生成文件失败";
+    } finally {
+        buttons.forEach(button => button.disabled = false);
+    }
+}
+document.getElementById("json").onclick = () => run(() => LwFileSave.saveText(
+    JSON.stringify({ 内容: "备份测试".repeat(174760) }),
+    { fileName: "中文备份.json", mime: "application/json", destination: "downloads" }
+));
+document.getElementById("png").onclick = () => run(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 240;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#176447";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#fff";
+    ctx.font = "30px sans-serif";
+    ctx.fillText("PNG 导出测试", 24, 120);
+    const image = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    return LwFileSave.saveFile(image, { fileName: "导出测试.png", destination: "saveAs" });
+});
+if (!LwFileSave.available) result.textContent = "请用启用网页导出的新版 Runtime 打包后测试。";
+</script>
+</body>
+</html>

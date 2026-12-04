@@ -86,6 +86,8 @@ ProjectConfig ProjectConfig::Load(const std::filesystem::path& file) {
     config.fullscreen = json.OptionalBoolean("fullscreen", false);
     config.orientation = json.OptionalString("orientation", "auto");
     config.allowHttp = json.OptionalBoolean("allowHttp", false);
+    config.exportFiles = json.OptionalBoolean("exportFiles", false);
+    config.publicDownloads = json.OptionalBoolean("publicDownloads", false);
     config.outputFile = json.OptionalString("outputFile", "");
     if (json.Contains("externalContent")) {
         const auto external = json.RequiredObject("externalContent");

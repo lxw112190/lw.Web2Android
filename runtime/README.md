@@ -21,7 +21,7 @@ Release 构建同时启用 R8 代码收缩与优化资源收缩。固定动态�
 - 每次启动记录应用、设备、WebView、网络传输类型和 Runtime 配置摘要。
 - 标准 `<input type="file">` 调用 Android 系统文件选择器，仅接受 `content://` 结果；图片单选同时支持 `capture`，通过私有缓存和 FileProvider 直接调起系统相机并返回全尺寸照片；
 - 普通选图与相机返回 URI 的回退分支同时读取 `Intent.data` 和 `ClipData`，支持多选模式下仅选择一张图片；按首次出现顺序去重，最多交付 20 个 `content://` URI，不扩大文件访问权限；
-- HTTP/HTTPS 下载交给 Android `DownloadManager`，保存在应用专属 `files/Download`；
+- HTTP/HTTPS 下载交给 Android `DownloadManager`，默认保存到应用专属 `files/Download`，可配置 Android 10+ 使用公共「下载」；
 - HTML5 视频通过 `WebChromeClient` 进入全屏，支持返回键退出和方向恢复；
 - 对没有移动端 viewport 的固定宽度网页启用 Wide Viewport 与 Overview Mode，按设备宽度整体缩放而不重新排版；
 - Custom Scheme 无可用处理程序时只记录 WARN 和 Toast，不销毁当前 WebView。
@@ -34,7 +34,13 @@ Runtime 启动日志会记录最终生效的 `WebView viewport: wide=true, overv
 
 HTML5 全屏方向策略为：Landscape 应用使用 `sensorLandscape`，Portrait/Auto 应用使用 `sensor`，退出全屏后恢复进入前的 requested orientation；方向变化会写入 DEBUG 日志。
 
-Runtime 不调用 `addJavascriptInterface`，不提供 Native Bridge，也不引用应用动态生成的 `R` 类。外部内容只会投递到 `https://appassets.androidplatform.net/assets/` 可信本地页面，remote 模式完全禁用。
+Runtime 不调用 `addJavascriptInterface`，也不引用应用动态生成的 `R` 类。外部导入和显式启用的文件导出仅供本地打包页面使用。
+
+## 网页文件导出
+
+在 GUI 的「系统集成」勾选「允许网页导出文件」，或在 CLI 的项目 JSON 中设置 `"exportFiles": true`。将 [lw-file-save.js](../samples/file-transfer/web/lw-file-save.js) 与网页一起打包。完整用法见[示例](../samples/file-transfer/README.md)。
+
+导出通过带来源限制的 AndroidX WebKit 消息通道分块传输，保存上限为 32 MiB，每次处理一个文件。Runtime 只接收可信本地来源的主页面请求，后台写入文件并记录状态、错误码、目标类型及字节数。打包启用导出或公共下载时，必须搭配声明 `fileTransferV1` 的新版 Runtime。
 
 ## 真机日志
 

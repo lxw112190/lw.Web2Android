@@ -64,6 +64,8 @@ ProjectConfig CreateProjectConfig(const GuiProjectInput& input, const GuiEnviron
     config.fullscreen = input.fullscreen;
     config.orientation = input.orientation;
     config.allowHttp = input.allowHttp;
+    config.exportFiles = !input.remote && input.exportFiles;
+    config.publicDownloads = input.publicDownloads;
     config.externalContent.enabled = input.receiveSharedText || input.openExternalFiles;
     config.externalContent.receiveSharedText = input.receiveSharedText;
     config.externalContent.openFiles = input.openExternalFiles;

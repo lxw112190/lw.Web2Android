@@ -143,6 +143,7 @@ void ProjectValidator::Validate(const ProjectConfig& config) {
                 "entry file does not exist under source: " + config.entry);
         Require(config.url.empty(), "url must be empty in local mode");
     } else {
+        Require(!config.exportFiles, "File export is supported only for local Web projects");
         Require(config.source.empty(), "source must be omitted in remote mode");
         Require(StartsWith(config.url, "https://") || (config.allowHttp && StartsWith(config.url, "http://")),
                 "remote url must use HTTPS unless allowHttp is true");
