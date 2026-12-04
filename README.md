@@ -35,8 +35,15 @@
 - 本地 Web 应用可接收其他 App 分享的文本，并可注册为 Android 文本、配置文件及代码文件的“打开方式”；
 - GitHub Actions 自动构建 Runtime、Packer、GUI 和真实 React/Vite Demo。
 
-当前版本：`v0.2.15`<br>
+当前版本：`v0.2.16`<br>
 Android：`minSdk 23`，`targetSdk 35`
+
+## v0.2.16 更新
+
+- 本地网页可通过 `LwFileSave` 导出 UTF-8 文本或 Blob，支持公共「下载」和系统「另存为」。
+- HTTP/HTTPS 下载可单独启用公共「下载」，并在应用内提示完成或失败。
+- 中文 JSON、PNG 另存为和网络下载已通过真机测试。发行包内含测试 APK 和 [HTML 接入示例](samples/file-transfer/README.md)。
+- 升级请使用新版随附的 `toolchain/runtime/` 和 `runtime-v6.zip`。
 
 ## v0.2.15 更新
 
@@ -74,7 +81,7 @@ bin/lw.Web2Android.GUI.exe
 公开发行包包含：
 
 ```text
-lw-Web2Android-v0.2.15-windows-x64/
+lw-Web2Android-v0.2.16-windows-x64/
 ├── bin/
 │   ├── lw.Web2Android.GUI.exe
 │   └── lw.Web2Android.exe
@@ -399,8 +406,8 @@ Runtime 还会记录最终生效的 WebView 视口策略、屏幕像素/密度�
 推送 `v*` 标签时，完整 CI 成功后会自动创建 GitHub Release：
 
 ```bash
-git tag -a v0.2.15 -m "lw.Web2Android v0.2.15"
-git push origin v0.2.15
+git tag -a v0.2.16 -m "lw.Web2Android v0.2.16"
+git push origin v0.2.16
 ```
 
 ## 架构

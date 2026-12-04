@@ -47,13 +47,11 @@ This is the Windows x64 distribution of lw.Web2Android.
 
 ## Highlights
 
-- Addresses Issue #3 with Android 13+ system Back callbacks and legacy Android support.
-- Uses fullscreen exit, WebView history and default system behavior in that order; removes duplicate key interception.
-- Adds Back decision diagnostics, eight policy regression tests and a back-navigation sample APK.
-- Requires the matching new Runtime DEX and metadata. Replace toolchain/runtime and runtime-v6.zip together when upgrading.
-- CI validation passed; the original reporter's device scenario still needs confirmation.
-- SPA navigation must create browser history entries; component-only changes and replace operations do not create a previous page automatically.
-- Retains the existing image-picker, camera capture, download, rotating-log and toolchain-initialization improvements.
+- Exports UTF-8 text and Blob files from enabled local Web projects through LwFileSave.
+- Saves to public Downloads on Android 10+ or opens the system Save As picker. Older Android versions use the picker for local file exports.
+- Adds an independent public Downloads option and completion feedback for HTTP/HTTPS downloads.
+- JSON export with Chinese text, PNG Save As, and network downloads passed device testing. Includes the file-transfer test APK and HTML examples.
+- Use the matching Runtime from this distribution when enabling file transfer.
 
 ## Release identity
 

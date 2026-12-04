@@ -35,8 +35,15 @@ Package a local static Web project—HTML, Vue, React, Vite, and similar—or a 
 - local Web apps can receive text shared by other apps and register as an Android handler for text, configuration, and source-code files;
 - GitHub Actions builds the Runtime, Packer, GUI, and a real React/Vite demo.
 
-Current version: `v0.2.15`<br>
+Current version: `v0.2.16`<br>
 Android: `minSdk 23`, `targetSdk 35`
+
+## What's new in v0.2.16
+
+- Local Web pages can export UTF-8 text or Blobs through `LwFileSave` to public Downloads or the system Save As picker.
+- HTTP/HTTPS downloads have a separate public Downloads option and show completion or failure in the app.
+- JSON export with Chinese text, PNG Save As, and network downloads passed device testing. The distribution includes a test APK and [HTML examples](samples/file-transfer/README.md).
+- Use the matching `toolchain/runtime/` and `runtime-v6.zip` bundled with the upgrade.
 
 ## What's new in v0.2.15
 
@@ -74,7 +81,7 @@ bin/lw.Web2Android.GUI.exe
 The public distribution contains:
 
 ```text
-lw-Web2Android-v0.2.15-windows-x64/
+lw-Web2Android-v0.2.16-windows-x64/
 ├── bin/
 │   ├── lw.Web2Android.GUI.exe
 │   └── lw.Web2Android.exe
@@ -399,8 +406,8 @@ The demo APK has passed validation on a physical Android device. The pinned sour
 Pushing a `v*` tag creates a GitHub Release only after the full workflow passes:
 
 ```bash
-git tag -a v0.2.15 -m "lw.Web2Android v0.2.15"
-git push origin v0.2.15
+git tag -a v0.2.16 -m "lw.Web2Android v0.2.16"
+git push origin v0.2.16
 ```
 
 ## Architecture
