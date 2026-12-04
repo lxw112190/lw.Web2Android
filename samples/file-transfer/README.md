@@ -5,9 +5,9 @@
 把 [lw-file-save.js](web/lw-file-save.js) 放到自己的网页目录，通过 `<script src="lw-file-save.js"></script>` 引用。建议在按钮点击处理函数中调用以下接口。
 
 ```js
-const backup = JSON.stringify({ title: "象棋自习室", items: [] });
+const backup = JSON.stringify({ title: "示例数据", items: [] });
 const result = await LwFileSave.saveText(backup, {
-    fileName: "象棋自习室-备份.json",
+    fileName: "示例数据-备份.json",
     mime: "application/json",
     destination: "downloads"
 });

@@ -7,7 +7,7 @@ import org.junit.Test;
 
 public final class FileExportPolicyTest {
     @Test public void namesAllowChineseButRejectPathsAndControlCharacters() {
-        assertTrue(FileExportPolicy.validName("象棋自习室-备份.json"));
+        assertTrue(FileExportPolicy.validName("示例数据-备份.json"));
         assertFalse(FileExportPolicy.validName("../backup.json"));
         assertFalse(FileExportPolicy.validName("dir\\backup.json"));
         assertFalse(FileExportPolicy.validName("backup\n.json"));
